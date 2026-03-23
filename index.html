@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥬 韭菜求生记 - 2026年3月股灾模拟器</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --red: #ff4d4f;
+            --green: #52c41a;
+            --gold: #faad14;
+            --dark: #0d1117;
+            --darker: #090c10;
+            --card: #161b22;
+            --border: #30363d;
+            --text: #c9d1d9;
+            --text-muted: #8b949e;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--darker);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 粒子背景 */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 20px;
+            opacity: 0.15;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* 主容器 */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--green), var(--red));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header .subtitle {
+            color: var(--text-muted);
+            font-size: 1em;
+        }
+
+        .hot-tag {
+            display: inline-block;
+            background: var(--red);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.75em;
+            font-weight: 700;
+            margin-bottom: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* 破报特效 */
+        .breaking-news {
+            background: linear-gradient(90deg, var(--red), #ff7875);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .breaking-news .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            animation: ticker 20s linear infinite;
+            font-weight: 700;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* 仪表盘 */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        .stat-card .label {
+            font-size: 0.75em;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 1.4em;
+            font-weight: 900;
+        }
+
+        .stat-card .change {
+            font-size: 0.8em;
+            margin-top: 3px;
+        }
+
+        .up { color: var(--red); }
+        .down { color: var(--green); }
+
+        /* 游戏区域 */
+        .game-area {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .game-area h2 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* K线图 */
+        .chart-container {
+            background: var(--darker);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 资产分配 */
+        .portfolio {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .asset-card {
+            background: var(--darker);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .asset-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .asset-card.selected {
+            border-color: var(--gold);
+            box-shadow: 0 0 20px rgba(250, 173, 20, 0.2);
+        }
+
+        .asset-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+        }
+
+        .asset-card .name {
+            font-weight: 700;
+            font-size: 1.1em;
+            margin-bottom: 4px;
+        }
+
+        .asset-card .price {
+            color: var(--text-muted);
+            font-size: 0.85em;
+        }
+
+        .asset-card .held {
+            font-size: 0.8em;
+            color: var(--gold);
+            margin-top: 5px;
+        }
+
+        /* 操作按钮 */
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #ff4d4f, #ff7875);
+            color: white;
+        }
+
+        .btn-sell {
+            background: linear-gradient(135deg, #52c41a, #73d13d);
+            color: white;
+        }
+
+        .btn-hold {
+            background: linear-gradient(135deg, #faad14, #ffc53d);
+            color: #000;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, #1890ff, #40a9ff);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 投入金额滑块 */
+        .amount-control {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--darker);
+            border-radius: 12px;
+        }
+
+        .amount-control label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .amount-control input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .amount-control input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--gold);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .amount-display {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: 900;
+            color: var(--gold);
+            margin-top: 8px;
+        }
+
+        /* 事件日志 */
+        .event-log {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .event-log h2 {
+            font-size: 1.2em;
+            margin-bottom: 12px;
+        }
+
+        .event-item {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn 0.5s;
+        }
+
+        .event-item:last-child {
+            border-bottom: none;
+        }
+
+        .event-item .day {
+            font-size: 0.75em;
+            color: var(--text-muted);
+        }
+
+        .event-item .content {
+            margin-top: 4px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* 成就系统 */
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--gold), #ffc53d);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-weight: 700;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 10px 30px rgba(250, 173, 20, 0.3);
+        }
+
+        .achievement-popup.show {
+            transform: translateX(0);
+        }
+
+        /* 开始界面 */
+        .start-screen {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .start-screen .big-emoji {
+            font-size: 6em;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .start-screen h2 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .start-screen p {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.8;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .start-btn {
+            padding: 18px 60px;
+            font-size: 1.3em;
+            background: linear-gradient(135deg, var(--red), #ff7875);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(255, 77, 79, 0.4);
+        }
+
+        /* 结局界面 */
+        .end-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .end-screen .result-emoji {
+            font-size: 5em;
+            margin-bottom: 15px;
+        }
+
+        .end-screen .result-title {
+            font-size: 2em;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .end-screen .result-desc {
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+
+        .end-screen .final-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .final-stat {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .final-stat .label {
+            color: var(--text-muted);
+            font-size: 0.85em;
+        }
+
+        .final-stat .value {
+            font-size: 1.6em;
+            font-weight: 900;
+            margin-top: 5px;
+        }
+
+        .share-btn {
+            margin-top: 20px;
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #1890ff, #40a9ff);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans SC', sans-serif;
+            margin-right: 10px;
+        }
+
+        .share-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* 排行榜 */
+        .leaderboard {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .leaderboard h3 {
+            margin-bottom: 12px;
+        }
+
+        .lb-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .lb-item:last-child {
+            border-bottom: none;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .portfolio {
+                grid-template-columns: 1fr;
+            }
+            .header h1 {
+                font-size: 1.8em;
+            }
+            .end-screen .final-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 隐藏滚动条 */
+        .event-log::-webkit-scrollbar {
+            width: 6px;
+        }
+        .event-log::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+        .event-log::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Toast 提示 */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 700;
+            z-index: 1000;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* 心态指标 */
+        .mood-bar {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .mood-bar .fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s, background 0.5s;
+        }
+    </style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<div class="achievement-popup" id="achievement">
+    <span id="achievement-text"></span>
+</div>
+
+<div class="toast" id="toast">
+    <span id="toast-text"></span>
+</div>
+
+<div class="container">
+    <div class="header">
+        <div class="hot-tag">🔥 热搜第一</div>
+        <h1>🥬 韭菜求生记</h1>
+        <p class="subtitle">基于2026年3月真实行情 · A股暴跌4%+黄金跌破4100 · 你能活下来吗？</p>
+    </div>
+
+    <div class="breaking-news">
+        <span class="ticker">
+            ⚡ 突发：沪深三大指数尾盘跌超4% | 黄金跌破4100美元大关 | 伊朗局势升级全球市场震荡 | 华为Mate80风驰版发布 | A股千股跌停散户哀嚎 | 梅姨落网全网沸腾 ⚡
+        </span>
+    </div>
+
+    <!-- 开始界面 -->
+    <div id="start-screen" class="game-area">
+        <div class="start-screen">
+            <div class="big-emoji">📉</div>
+            <h2>2026年3月，腥风血雨</h2>
+            <p>
+                A股暴跌4%、黄金跌破4100美元、中东战火蔓延...<br>
+                你是一名拥有 <strong style="color: var(--gold)">10万元</strong> 的散户<br>
+                在接下来的 <strong style="color: var(--red)">10个交易日</strong> 里<br>
+                你能保住本金吗？还是会成为被收割的韭菜？
+            </p>
+            <button class="start-btn" onclick="startGame()">💰 开始炒股</button>
+        </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="game-screen" class="hidden">
+        <div class="dashboard">
+            <div class="stat-card">
+                <div class="label">💰 总资产</div>
+                <div class="value" id="total-assets">¥100,000</div>
+                <div class="change" id="total-change">+0.00%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">💵 现金</div>
+                <div class="value" id="cash">¥100,000</div>
+                <div class="change" id="cash-pct">100%</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">📅 交易日</div>
+                <div class="value" id="day">第1天</div>
+                <div class="change" id="day-sub">共10天</div>
+            </div>
+            <div class="stat-card">
+                <div class="label">😀 心态</div>
+                <div class="value" id="mood-text">淡定</div>
+                <div class="mood-bar"><div class="fill" id="mood-bar" style="width:100%; background: var(--green)"></div></div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <h2>📊 行情走势</h2>
+            <div class="chart-container">
+                <canvas id="chart" class="chart-canvas"></canvas>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <h2>💼 选择投资标的</h2>
+            <div class="portfolio">
+                <div class="asset-card selected" data-asset="stock" onclick="selectAsset('stock')">
+                    <div class="icon">📈</div>
+                    <div class="name">A股大盘</div>
+                    <div class="price" id="stock-price">3,200点</div>
+                    <div class="held" id="stock-held">持有: ¥0</div>
+                </div>
+                <div class="asset-card" data-asset="gold" onclick="selectAsset('gold')">
+                    <div class="icon">🪙</div>
+                    <div class="name">黄金</div>
+                    <div class="price" id="gold-price">$4,200/盎司</div>
+                    <div class="held" id="gold-held">持有: ¥0</div>
+                </div>
+                <div class="asset-card" data-asset="bond" onclick="selectAsset('bond')">
+                    <div class="icon">🏛️</div>
+                    <div class="name">国债</div>
+                    <div class="price" id="bond-price">100.5</div>
+                    <div class="held" id="bond-held">持有: ¥0</div>
+                </div>
+            </div>
+
+            <div class="amount-control">
+                <label>投入金额：</label>
+                <input type="range" id="amount-slider" min="0" max="100" value="50" oninput="updateAmount()">
+                <div class="amount-display" id="amount-display">¥50,000</div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-buy" onclick="doAction('buy')">📈 买入</button>
+                <button class="btn btn-sell" onclick="doAction('sell')">📉 卖出</button>
+                <button class="btn btn-hold" onclick="doAction('hold')">🧘 持仓不动</button>
+                <button class="btn btn-next" onclick="nextDay()">⏭️ 下一天</button>
+            </div>
+        </div>
+
+        <div class="event-log" id="event-log">
+            <h2>📰 事件动态</h2>
+        </div>
+    </div>
+
+    <!-- 结局界面 -->
+    <div id="end-screen" class="hidden">
+        <div class="game-area">
+            <div class="end-screen">
+                <div class="result-emoji" id="result-emoji">🥬</div>
+                <div class="result-title" id="result-title">资深韭菜</div>
+                <div class="result-desc" id="result-desc">你的资产回到了解放前...</div>
+                <div class="final-stats">
+                    <div class="final-stat">
+                        <div class="label">最终资产</div>
+                        <div class="value" id="final-assets">¥0</div>
+                    </div>
+                    <div class="final-stat">
+                        <div class="label">收益率</div>
+                        <div class="value" id="final-return">-100%</div>
+                    </div>
+                    <div class="final-stat">
+                        <div class="label">交易次数</div>
+                        <div class="value" id="final-trades">0</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard" id="leaderboard">
+                    <h3>🏆 韭菜排行榜</h3>
+                    <div id="lb-list"></div>
+                </div>
+
+                <br>
+                <button class="share-btn" onclick="shareResult()">📤 分享战绩</button>
+                <button class="share-btn" onclick="restartGame()" style="background: linear-gradient(135deg, var(--red), #ff7875);">🔄 再来一局</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ===== 游戏状态 =====
+let state = {
+    cash: 100000,
+    day: 1,
+    maxDays: 10,
+    mood: 100,
+    trades: 0,
+    selectedAsset: 'stock',
+    holdings: { stock: 0, gold: 0, bond: 0 },
+    prices: {
+        stock: [3200],
+        gold: [4200],
+        bond: [100.5]
+    },
+    events: [],
+    achievements: []
+};
+
+// ===== 随机事件池 =====
+const eventPool = [
+    { text: "🔴 突发！中东冲突升级，伊朗首都遭轰炸", stock: -0.035, gold: 0.02, bond: 0.005, mood: -15 },
+    { text: "🔴 A股千股跌停，散户排队注销账户", stock: -0.045, gold: -0.01, bond: 0.003, mood: -20 },
+    { text: "🔴 黄金闪崩！一小时暴跌100美元", stock: -0.01, gold: -0.04, bond: 0.002, mood: -18 },
+    { text: "🔴 外资疯狂出逃，北向资金净流出200亿", stock: -0.03, gold: 0.005, bond: 0.001, mood: -12 },
+    { text: "🟡 央行紧急降准0.5个百分点救市", stock: 0.025, gold: 0.01, bond: 0.004, mood: 15 },
+    { text: "🟡 华为Mate80风驰版发布，科技股异动", stock: 0.015, gold: -0.005, bond: 0, mood: 8 },
+    { text: "🔴 美联储暗示推迟降息，全球市场承压", stock: -0.025, gold: -0.02, bond: -0.001, mood: -14 },
+    { text: "🟢 国家队入场！社保基金大举买入蓝筹股", stock: 0.035, gold: -0.005, bond: 0.002, mood: 20 },
+    { text: "🔴 某明星基金经理跑路，管理规模300亿", stock: -0.02, gold: 0.01, bond: 0.001, mood: -16 },
+    { text: "🟡 油价暴涨5%，通胀预期升温", stock: -0.015, gold: 0.025, bond: -0.002, mood: -8 },
+    { text: "🟢 证监会发布利好：限制量化做空", stock: 0.03, gold: 0, bond: 0.001, mood: 18 },
+    { text: "🔴 房地产暴雷！某Top10房企宣布破产", stock: -0.04, gold: 0.015, bond: -0.003, mood: -22 },
+    { text: "🟢 小米SU7锁单超3万，新能源板块大涨", stock: 0.02, gold: -0.003, bond: 0, mood: 10 },
+    { text: "🔴 人民币汇率突破7.4，恐慌情绪蔓延", stock: -0.03, gold: 0.03, bond: -0.001, mood: -15 },
+    { text: "🟡 梅姨落网全网沸腾，法治板块概念股异动", stock: 0.005, gold: 0, bond: 0, mood: 5 },
+    { text: "🟢 98年摊主年入百万！消费股午后拉升", stock: 0.01, gold: -0.002, bond: 0, mood: 6 },
+    { text: "🔴 AI演员争议升温，传媒板块集体跌停", stock: -0.02, gold: 0.005, bond: 0.001, mood: -10 },
+    { text: "🔴 外媒：全球衰退概率升至60%", stock: -0.035, gold: 0.02, bond: 0.005, mood: -20 },
+    { text: "🟢 重磅！个人养老金入市细则出台", stock: 0.025, gold: 0.005, bond: 0.003, mood: 15 },
+    { text: "🔴 某券商研报翻车：推荐的10只股全跌停", stock: -0.015, gold: 0, bond: 0, mood: -8 },
+];
+
+// ===== 成就系统 =====
+const achievementList = [
+    { id: 'first_blood', name: '🩸 初次亏损', condition: (s) => getTotalAssets(s) < 100000 },
+    { id: 'diamond_hands', name: '💎 钻石手', condition: (s) => s.trades === 0 && s.day > 5 },
+    { id: 'paper_hands', name: '📄 纸手', condition: (s) => s.trades >= 8 },
+    { id: 'all_in', name: '🎰 梭哈王', condition: (s) => s.cash < 1000 },
+    { id: 'safe_player', name: '🛡️ 稳健派', condition: (s) => s.holdings.bond > 50000 },
+    { id: 'panic_sell', name: '😱 恐慌性抛售', condition: (s) => s.mood < 30 },
+    { id: 'profit_master', name: '🏆 股神附体', condition: (s) => getTotalAssets(s) > 120000 },
+    { id: 'survivor', name: '🥬 韭菜求生', condition: (s) => s.day === state.maxDays && getTotalAssets(s) >= 100000 },
+];
+
+// ===== 粒子效果 =====
+function createParticles() {
+    const container = document.getElementById('particles');
+    const emojis = ['📉', '📈', '💰', '🥬', '💸', '🪙', '📊', '💎', '🔥', '😱'];
+    for (let i = 0; i < 25; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (8 + Math.random() * 12) + 's';
+        p.style.animationDelay = Math.random() * 10 + 's';
+        p.style.fontSize = (16 + Math.random() * 20) + 'px';
+        container.appendChild(p);
+    }
+}
+
+// ===== 计算总资产 =====
+function getTotalAssets(s) {
+    const sp = s || state;
+    const stockVal = sp.holdings.stock * sp.prices.stock[sp.prices.stock.length - 1] / sp.prices.stock[0];
+    const goldVal = sp.holdings.gold * sp.prices.gold[sp.prices.gold.length - 1] / sp.prices.gold[0];
+    const bondVal = sp.holdings.bond * sp.prices.bond[sp.prices.bond.length - 1] / sp.prices.bond[0];
+    return sp.cash + stockVal + goldVal + bondVal;
+}
+
+// ===== 更新UI =====
+function updateUI() {
+    const total = getTotalAssets();
+    const change = ((total - 100000) / 100000 * 100).toFixed(2);
+    const changeClass = change >= 0 ? 'up' : 'down';
+
+    document.getElementById('total-assets').textContent = '¥' + Math.round(total).toLocaleString();
+    document.getElementById('total-change').textContent = (change >= 0 ? '+' : '') + change + '%';
+    document.getElementById('total-change').className = 'change ' + changeClass;
+
+    document.getElementById('cash').textContent = '¥' + Math.round(state.cash).toLocaleString();
+    document.getElementById('cash-pct').textContent = Math.round(state.cash / total * 100) + '%';
+
+    document.getElementById('day').textContent = '第' + state.day + '天';
+
+    // 心态
+    const moodTexts = [
+        { min: 0, text: '崩溃', color: 'var(--red)' },
+        { min: 20, text: '恐慌', color: '#ff7875' },
+        { min: 40, text: '焦虑', color: 'var(--gold)' },
+        { min: 60, text: '淡定', color: '#95de64' },
+        { min: 80, text: '自信', color: 'var(--green)' },
+    ];
+    const moodInfo = [...moodTexts].reverse().find(m => state.mood >= m.min);
+    document.getElementById('mood-text').textContent = moodInfo.text;
+    document.getElementById('mood-bar').style.width = state.mood + '%';
+    document.getElementById('mood-bar').style.background = moodInfo.color;
+
+    // 价格
+    const sp = state.prices.stock;
+    const gp = state.prices.gold;
+    const bp = state.prices.bond;
+    document.getElementById('stock-price').textContent = Math.round(sp[sp.length-1]).toLocaleString() + '点';
+    document.getElementById('gold-price').textContent = '$' + Math.round(gp[gp.length-1]).toLocaleString() + '/盎司';
+    document.getElementById('bond-price').textContent = bp[bp.length-1].toFixed(2);
+
+    document.getElementById('stock-held').textContent = '持有: ¥' + Math.round(state.holdings.stock).toLocaleString();
+    document.getElementById('gold-held').textContent = '持有: ¥' + Math.round(state.holdings.gold).toLocaleString();
+    document.getElementById('bond-held').textContent = '持有: ¥' + Math.round(state.holdings.bond).toLocaleString();
+
+    updateAmount();
+    drawChart();
+    checkAchievements();
+}
+
+// ===== 金额滑块 =====
+function updateAmount() {
+    const slider = document.getElementById('amount-slider');
+    const pct = slider.value / 100;
+    let maxAmount = state.cash;
+
+    if (state.selectedAsset && document.querySelector('.btn-sell')) {
+        // 卖出时最大为持仓
+    }
+
+    const amount = Math.round(maxAmount * pct);
+    document.getElementById('amount-display').textContent = '¥' + amount.toLocaleString();
+}
+
+// ===== 选择资产 =====
+function selectAsset(asset) {
+    state.selectedAsset = asset;
+    document.querySelectorAll('.asset-card').forEach(c => c.classList.remove('selected'));
+    document.querySelector(`[data-asset="${asset}"]`).classList.add('selected');
+    updateAmount();
+}
+
+// ===== 交易操作 =====
+function doAction(action) {
+    const slider = document.getElementById('amount-slider');
+    const pct = slider.value / 100;
+    const asset = state.selectedAsset;
+
+    if (action === 'buy') {
+        const amount = Math.round(state.cash * pct);
+        if (amount <= 0) return showToast('💸 没钱了，兄弟！');
+        state.cash -= amount;
+        state.holdings[asset] += amount;
+        state.trades++;
+        addEvent(`📈 买入 ${assetName(asset)} ¥${amount.toLocaleString()}`);
+        showToast(`✅ 成功买入 ¥${amount.toLocaleString()}`);
+    } else if (action === 'sell') {
+        const amount = Math.round(state.holdings[asset] * pct);
+        if (amount <= 0) return showToast('📭 没有持仓可卖！');
+
+        // 计算当前价值
+        const priceArr = state.prices[asset];
+        const currentVal = amount * priceArr[priceArr.length-1] / priceArr[Math.max(0, priceArr.length-2)];
+        // 简化：直接按比例卖
+        const ratio = amount / state.holdings[asset];
+        const sellVal = Math.round(state.holdings[asset] * ratio * priceArr[priceArr.length-1] / priceArr[0] * (priceArr[0] / priceArr[priceArr.length-1]) + amount * (priceArr[priceArr.length-1] / priceArr[0] - 1));
+
+        state.holdings[asset] -= amount;
+        // 卖出时按当前价格折算
+        const sellPrice = amount * priceArr[priceArr.length - 1] / priceArr[0];
+        state.cash += sellPrice;
+        state.trades++;
+        const profit = sellPrice - amount;
+        const profitText = profit >= 0 ? `赚了 ¥${Math.round(profit).toLocaleString()}` : `亏了 ¥${Math.abs(Math.round(profit)).toLocaleString()}`;
+        addEvent(`📉 卖出 ${assetName(asset)} ¥${amount.toLocaleString()}（${profitText}）`);
+        showToast(profit >= 0 ? `🎉 ${profitText}` : `😭 ${profitText}`);
+    } else if (action === 'hold') {
+        addEvent('🧘 选择持仓不动，静观其变');
+        showToast('🧘 佛系持仓');
+    }
+
+    updateUI();
+}
+
+function assetName(a) {
+    return { stock: 'A股', gold: '黄金', bond: '国债' }[a];
+}
+
+// ===== 下一天 =====
+function nextDay() {
+    if (state.day >= state.maxDays) {
+        endGame();
+        return;
+    }
+
+    state.day++;
+
+    // 随机事件
+    const event = eventPool[Math.floor(Math.random() * eventPool.length)];
+    addEvent(event.text);
+
+    // 更新价格
+    const noise = () => (Math.random() - 0.5) * 0.01;
+    const sp = state.prices.stock;
+    const gp = state.prices.gold;
+    const bp = state.prices.bond;
+
+    sp.push(Math.max(2000, sp[sp.length-1] * (1 + event.stock + noise())));
+    gp.push(Math.max(3000, gp[gp.length-1] * (1 + event.gold + noise())));
+    bp.push(Math.max(95, bp[bp.length-1] * (1 + event.bond + noise())));
+
+    // 更新心态
+    state.mood = Math.max(0, Math.min(100, state.mood + event.mood));
+
+    // 恐慌心态可能导致随机操作提示
+    if (state.mood < 20) {
+        addEvent('😱 你的手在颤抖，差点按下了全部卖出...');
+    }
+
+    updateUI();
+
+    if (state.day >= state.maxDays) {
+        setTimeout(endGame, 1500);
+    }
+}
+
+// ===== K线图 =====
+function drawChart() {
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = canvas.offsetWidth * dpr;
+    canvas.height = canvas.offsetHeight * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 网格线
+    ctx.strokeStyle = '#1a1f2e';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+        const y = (h / 5) * i + 20;
+        ctx.beginPath();
+        ctx.moveTo(40, y);
+        ctx.lineTo(w - 10, y);
+        ctx.stroke();
+    }
+
+    // 画三条线
+    const datasets = [
+        { data: state.prices.stock, color: '#ff4d4f', label: 'A股' },
+        { data: state.prices.gold, color: '#faad14', label: '黄金' },
+        { data: state.prices.bond, color: '#1890ff', label: '国债' },
+    ];
+
+    datasets.forEach((ds, di) => {
+        if (ds.data.length < 2) return;
+
+        // 归一化
+        const base = ds.data[0];
+        const normalized = ds.data.map(v => v / base);
+        const minVal = Math.min(...normalized) * 0.98;
+        const maxVal = Math.max(...normalized) * 1.02;
+
+        const points = normalized.map((v, i) => ({
+            x: 40 + (i / (state.maxDays)) * (w - 60),
+            y: 20 + (1 - (v - minVal) / (maxVal - minVal)) * (h - 50)
+        }));
+
+        // 渐变填充
+        const gradient = ctx.createLinearGradient(0, 0, 0, h);
+        gradient.addColorStop(0, ds.color + '30');
+        gradient.addColorStop(1, ds.color + '05');
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, h - 10);
+        points.forEach(p => ctx.lineTo(p.x, p.y));
+        ctx.lineTo(points[points.length-1].x, h - 10);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        // 线条
+        ctx.beginPath();
+        ctx.strokeStyle = ds.color;
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        points.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.stroke();
+
+        // 当前点
+        const last = points[points.length - 1];
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = ds.color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 8, 0, Math.PI * 2);
+        ctx.strokeStyle = ds.color + '60';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 标签
+        ctx.fillStyle = ds.color;
+        ctx.font = '12px Noto Sans SC';
+        ctx.fillText(ds.label, last.x + 10, last.y + 4);
+    });
+
+    // 日期标签
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '11px Noto Sans SC';
+    for (let i = 0; i <= Math.min(state.day, state.maxDays); i++) {
+        const x = 40 + (i / state.maxDays) * (w - 60);
+        ctx.fillText('D' + i, x - 6, h - 0);
+    }
+}
+
+// ===== 事件日志 =====
+function addEvent(text) {
+    state.events.unshift({ day: state.day, text });
+    const log = document.getElementById('event-log');
+    const item = document.createElement('div');
+    item.className = 'event-item';
+    item.innerHTML = `<div class="day">第${state.day}天</div><div class="content">${text}</div>`;
+    // 插在h2后面
+    if (log.children.length > 1) {
+        log.insertBefore(item, log.children[1]);
+    } else {
+        log.appendChild(item);
+    }
+}
+
+// ===== 成就检测 =====
+function checkAchievements() {
+    achievementList.forEach(a => {
+        if (!state.achievements.includes(a.id) && a.condition(state)) {
+            state.achievements.push(a.id);
+            showAchievement(a.name);
+        }
+    });
+}
+
+function showAchievement(text) {
+    const el = document.getElementById('achievement');
+    document.getElementById('achievement-text').textContent = '🏅 解锁成就：' + text;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ===== Toast =====
+function showToast(text) {
+    const el = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ===== 开始游戏 =====
+function startGame() {
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    document.getElementById('end-screen').classList.add('hidden');
+    addEvent('🔔 开盘了！今天是2026年3月17日，你带着10万元杀入股市');
+    updateUI();
+}
+
+// ===== 结束游戏 =====
+function endGame() {
+    document.getElementById('game-screen').classList.add('hidden');
+    document.getElementById('end-screen').classList.remove('hidden');
+
+    const total = getTotalAssets();
+    const ret = ((total - 100000) / 100000 * 100).toFixed(2);
+
+    // 结局判定
+    let emoji, title, desc;
+    if (total >= 130000) {
+        emoji = '🏆'; title = '股神再世！'; desc = '巴菲特看了都要叫你一声老师，收益率跑赢99%的散户！';
+    } else if (total >= 115000) {
+        emoji = '🎉'; title = '投资达人！'; desc = '在这种行情下还能赚钱，你是天选之人！';
+    } else if (total >= 100000) {
+        emoji = '😎'; title = '稳健求生！'; desc = '保住了本金就是胜利！在这波腥风血雨中活了下来！';
+    } else if (total >= 85000) {
+        emoji = '😰'; title = '小亏不怕！'; desc = '亏了一点但还能接受，下次一定回来！';
+    } else if (total >= 70000) {
+        emoji = '😭'; title = '深度套牢！'; desc = '账户绿得发光，只能安慰自己是长期投资了...';
+    } else {
+        emoji = '🥬'; title = '资深韭菜！'; desc = '恭喜你成为本轮行情中最嫩的一茬韭菜！割得干干净净！';
+    }
+
+    document.getElementById('result-emoji').textContent = emoji;
+    document.getElementById('result-title').textContent = title;
+    document.getElementById('result-desc').textContent = desc;
+    document.getElementById('final-assets').textContent = '¥' + Math.round(total).toLocaleString();
+    document.getElementById('final-assets').className = 'value ' + (total >= 100000 ? 'up' : 'down');
+    document.getElementById('final-return').textContent = (ret >= 0 ? '+' : '') + ret + '%';
+    document.getElementById('final-return').className = 'value ' + (ret >= 0 ? 'up' : 'down');
+    document.getElementById('final-trades').textContent = state.trades;
+
+    // 排行榜 (模拟)
+    const fakeScores = [
+        { name: '巴菲特本特', score: 156000 },
+        { name: '梭哈小王子', score: 132000 },
+        { name: '佛系老张', score: 103000 },
+        { name: '追涨杀跌哥', score: 67000 },
+        { name: '韭菜之王', score: 42000 },
+    ];
+    fakeScores.push({ name: '👉 你', score: Math.round(total) });
+    fakeScores.sort((a, b) => b.score - a.score);
+
+    const lbList = document.getElementById('lb-list');
+    lbList.innerHTML = '';
+    fakeScores.forEach((item, i) => {
+        const medals = ['🥇', '🥈', '🥉'];
+        const div = document.createElement('div');
+        div.className = 'lb-item';
+        div.style.fontWeight = item.name.includes('你') ? '900' : '400';
+        div.style.color = item.name.includes('你') ? 'var(--gold)' : 'var(--text)';
+        div.innerHTML = `<span>${medals[i] || '  ' + (i+1) + '.'} ${item.name}</span><span>¥${item.score.toLocaleString()}</span>`;
+        lbList.appendChild(div);
+    });
+
+    // 保存到 localStorage
+    saveScore(Math.round(total));
+}
+
+// ===== 分享 =====
+function shareResult() {
+    const total = getTotalAssets();
+    const ret = ((total - 100000) / 100000 * 100).toFixed(2);
+    const text = `🥬 韭菜求生记 | 2026年3月股灾模拟\n💰 最终资产: ¥${Math.round(total).toLocaleString()}\n📊 收益率: ${ret >= 0 ? '+' : ''}${ret}%\n🏅 成就: ${state.achievements.length}个\n你也来试试？`;
+
+    if (navigator.share) {
+        navigator.share({ title: '韭菜求生记', text });
+    } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text);
+        showToast('📋 已复制到剪贴板！');
+    }
+}
+
+// ===== 重新开始 =====
+function restartGame() {
+    state = {
+        cash: 100000,
+        day: 1,
+        maxDays: 10,
+        mood: 100,
+        trades: 0,
+        selectedAsset: 'stock',
+        holdings: { stock: 0, gold: 0, bond: 0 },
+        prices: { stock: [3200], gold: [4200], bond: [100.5] },
+        events: [],
+        achievements: []
+    };
+
+    document.getElementById('event-log').innerHTML = '<h2>📰 事件动态</h2>';
+    document.getElementById('end-screen').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+}
+
+// ===== 本地存储 =====
+function saveScore(score) {
+    try {
+        let scores = JSON.parse(localStorage.getItem('jiucai_scores') || '[]');
+        scores.push({ score, date: new Date().toISOString() });
+        scores.sort((a, b) => b.score - a.score);
+        scores = scores.slice(0, 10);
+        localStorage.setItem('jiucai_scores', JSON.stringify(scores));
+    } catch(e) {}
+}
+
+// ===== 初始化 =====
+createParticles();
+window.addEventListener('resize', () => {
+    if (!document.getElementById('game-screen').classList.contains('hidden')) {
+        drawChart();
+    }
+});
+</script>
+
+</body>
+</html>
